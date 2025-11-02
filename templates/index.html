@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OcuNet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <img src="{{ url_for('static', filename='ocunet_banner.png') }}" class="banner" alt="OcuNet Banner">
+        <h1>OcuNet</h1>
+        <p>A machine learning-powered classifier for detecting eye diseases</p>
+
+        <video id="camera" autoplay></video>
+        <button onclick="capture()">📸 Capture</button>
+
+        <form method="POST">
+            <input type="hidden" name="captured_image" id="captured_image">
+            <canvas id="canvas" style="display:none;"></canvas>
+            <button type="submit">🔍 Diagnose</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result">
+                <h2>Prediction: {{ prediction }}</h2>
+                <p>Confidence: {{ confidence }}%</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const video = document.getElementById('camera');
+        const canvas = document.getElementById('canvas');
+        const capturedInput = document.getElementById('captured_image');
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => video.srcObject = stream);
+
+        function capture() {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const dataURL = canvas.toDataURL('image/png');
+            capturedInput.value = dataURL;
+        }
+    </script>
+</body>
+</html>
